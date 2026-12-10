@@ -1,0 +1,187 @@
+{
+ "versao": "1.1",
+ "salvoEm": "10/12/2026",
+ "uid": "13579",
+ "api": "https://listas.comercial-ddd.workers.dev",
+ "cfg": {
+  "versao": "1.1",
+  "frases": [
+   "",
+   "imagens de ",
+   "o que eu estou pensando ",
+   "Tom Hanks",
+   "Qual foi a carta escolhida?"
+  ],
+  "textos": {
+   "fazerLogin": "Fazer login",
+   "pesquisasEmAlta": "Pesquisas em alta",
+   "pais": "Brasil"
+  },
+  "rodape": [
+   {
+    "tipo": "toggle",
+    "acao": "extras",
+    "nomeLigado": "Tema escuro: ativado",
+    "nomeDesligado": "Tema escuro: desativado"
+   },
+   {
+    "tipo": "nada",
+    "nome": "Configurações"
+   },
+   {
+    "tipo": "nada",
+    "nome": "Privacidade"
+   },
+   {
+    "tipo": "link",
+    "nome": "Termos",
+    "url": "https://www.gg0.us/13579'20",
+    "abrir": "substituir"
+   },
+   {
+    "tipo": "nada",
+    "nome": "Como funciona a Pesquisa"
+   },
+   {
+    "tipo": "link",
+    "nome": "Sobre",
+    "url": "https://appclip.apple.com/id?p=com.magicproideas.magictrick.magiccalculator.pulsepro.Clip&userId=6Zb7XyRnuXSGsv11lzOL8KTPO622",
+    "abrir": "nova",
+    "fecharApos": ""
+   },
+   {
+    "tipo": "link",
+    "nome": "Publicidade",
+    "url": "sms://5511991992769;?&body=Desculpe! Estou em ligação mas retornarei em seguida.",
+    "abrir": "substituir"
+   },
+   {
+    "tipo": "link",
+    "nome": "Negócios",
+    "url": "sms://5511991992769;?&body=Desculpe! Ligo mais tarde.",
+    "abrir": "substituir"
+   }
+  ],
+  "menu": [
+   {
+    "tipo": "link",
+    "nome": "Personalizar",
+    "url": "https://quicksketch.co/1108",
+    "abrir": "nova",
+    "fecharApos": ""
+   },
+   {
+    "tipo": "link",
+    "nome": "SafeSearch",
+    "url": "https://cca.im/?pin=79add36",
+    "abrir": "nova",
+    "fecharApos": ""
+   },
+   {
+    "tipo": "link",
+    "nome": "Idioma",
+    "url": "https://tinyhost.pw/w/nfc/madureira",
+    "abrir": "substituir"
+   },
+   {
+    "tipo": "toggle",
+    "acao": "extras",
+    "nomeLigado": "Extras: ativado",
+    "nomeDesligado": "Extras: desativado"
+   },
+   {
+    "tipo": "nada",
+    "nome": "Mais configurações"
+   },
+   {
+    "tipo": "nada",
+    "nome": "Salvos"
+   },
+   {
+    "tipo": "nada",
+    "nome": "Enviar feedback"
+   }
+  ],
+  "extras": {
+   "autofill": true,
+   "temaPadrao": "claro",
+   "autocorrecao": false,
+   "doodle": true
+  },
+  "botoes": {
+   "ia": "ia",
+   "mic": "url",
+   "cam": "escuro"
+  },
+  "ia": {
+   "enviarInject": true,
+   "tituloLista": "Pesquisas recentes",
+   "nomeDesligado": "Limpar histórico",
+   "modos": [
+    {
+     "nome": "Automática",
+     "mostrar": true,
+     "instrucao": "Descubra o que é o texto e devolva a coisa mais famosa ligada a ele: cidade ou país → o ponto turístico mais famoso; ator ou atriz → o filme mais famoso; cantor ou banda → a música mais famosa; jogador → o time mais famoso; escritor → o livro mais famoso; pintor → a obra mais famosa; personagem → a obra em que aparece; outra coisa → o que for mais famoso ligado a ela."
+    },
+    {
+     "nome": "Obra mais famosa",
+     "mostrar": true,
+     "instrucao": "Devolva a obra mais famosa do artista (filme, música, livro, quadro). Se fizer parte de uma franquia, devolva o nome da franquia."
+    },
+    {
+     "nome": "Ponto turístico",
+     "mostrar": true,
+     "instrucao": "Devolva o ponto turístico mais famoso deste lugar."
+    },
+    {
+     "nome": "Capital",
+     "mostrar": true,
+     "instrucao": "Devolva a capital deste lugar."
+    },
+    {
+     "nome": "Aniversário do famoso",
+     "mostrar": true,
+     "instrucao": "Devolva a data de nascimento desta pessoa famosa, no formato dia de mês de ano."
+    },
+    {
+     "nome": "Corrigir digitação",
+     "mostrar": true,
+     "instrucao": "Corrija erros de digitação do texto, se houver, e devolva o texto corrigido."
+    },
+    {
+     "nome": "Termo principal",
+     "mostrar": false,
+     "instrucao": "Tire do texto só o termo principal (normalmente um nome, uma palavra ou uma data)."
+    },
+    {
+     "nome": "Mesmo aniversário",
+     "mostrar": false,
+     "instrucao": "Devolva o famoso mais conhecido, diferente desta pessoa, que faz aniversário no mesmo dia. Formato: data — nome."
+    },
+    {
+     "nome": "Nome científico",
+     "mostrar": false,
+     "instrucao": "Devolva o nome científico deste animal."
+    },
+    {
+     "nome": "Traduzir para o inglês",
+     "mostrar": false,
+     "instrucao": "Traduza o texto para o inglês."
+    }
+   ]
+  },
+  "glitch": {
+   "ligado": false,
+   "esperar": 2,
+   "borrar": 2,
+   "piscar": 3,
+   "tremer": 3,
+   "apagar": 6,
+   "esperarDigitar": 1,
+   "digitar": 3,
+   "esperarFinal": 2,
+   "forcaBorrao": 3,
+   "vibrar": true
+  }
+ }
+}

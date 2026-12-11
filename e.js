@@ -1,4 +1,4 @@
-/* Meu Enhanced 1.1 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
+/* Meu Enhanced 1.2 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
 (function () {
   var cs = document.currentScript, base = (cs && cs.src) ? cs.src.replace(/e\.js.*$/, '') : 'https://madureira-magico.github.io/meu-enhanced/';
 /* Meu Enhanced — script da página falsa (Inject). Feito para Ricardo Madureira. */
@@ -14,7 +14,7 @@ var RUN = function (CFG, UID, API) {
   };
   var ligado = true;            // "Extras": liga/desliga o truque todo
   var ocupado = false;          // já está tratando uma revelação
-  var iaIndice = LS.get('ia', -1); // -1 = IA desligada neste celular
+  var iaIndice = -1; // IA começa sempre desligada; vale para uma busca só
   var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -127,7 +127,6 @@ var RUN = function (CFG, UID, API) {
   }
   function escolheIA(i) {
     iaIndice = (i >= 0 && i < modos.length) ? i : -1;
-    LS.set('ia', iaIndice);
     d.body.classList.remove('me-ia-on');
     montaListaIA(); marcaPista(); atualizaToggles();
   }
@@ -140,9 +139,11 @@ var RUN = function (CFG, UID, API) {
     h += '<button type="button" data-i="-1"><span class="v">' + (iaIndice < 0 ? '✓' : '') + '</span><span>' + esc(CFG.ia && CFG.ia.nomeDesligado || 'Limpar histórico') + '</span></button>';
     box.innerHTML = h;
   }
+  function desligaIA() { iaIndice = -1; d.body.classList.remove('me-ia-on'); montaListaIA(); marcaPista(); atualizaToggles(); }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { ocupado = false; desligaIA(); } });
   function abreFechaIA(e) { if (e) e.preventDefault(); if (!ligado || !modos.length) return; montaListaIA(); d.body.classList.toggle('me-ia-on'); }
-  function perguntaIA(termo) {
-    var m = modos[iaIndice];
+  function perguntaIA(termo, idx) {
+    var m = modos[idx == null ? iaIndice : idx];
     var ctrl = new AbortController(); setTimeout(function () { ctrl.abort(); }, 12000);
     var p = m.instrucao + '\nTexto digitado: {x}\nResponda só com o resultado, sem explicação, sem aspas e sem ponto final, em no máximo 8 palavras. Nomes de filmes, músicas e obras como são conhecidos no Brasil.';
     return fetch(API + '/ai?q=' + encodeURIComponent(termo) + '&p=' + encodeURIComponent(p) + '&_=' + Date.now(), { cache: 'no-store', signal: ctrl.signal })
@@ -205,12 +206,14 @@ var RUN = function (CFG, UID, API) {
     var propria = buscaPropria; buscaPropria = false;
     var iaAtiva = ligado && iaIndice >= 0 && !!modos[iaIndice];
     if (!termo || !ligado) return original(u);
+    var modoUsado = iaIndice;
+    if (iaAtiva) desligaIA();
     if (propria) {
       if (!iaAtiva) return original(u);
       // este celular é o do espectador: ele vê a busca normal, a resposta vai só para você
       ocupado = true;
       var foi = false; var vai = function () { if (!foi) { foi = true; original(u); } };
-      perguntaIA(termo).then(function (r) { if (r && CFG.ia.enviarInject !== false) return postInject(r); }).then(vai);
+      perguntaIA(termo, modoUsado).then(function (r) { if (r && CFG.ia.enviarInject !== false) return postInject(r); }).then(vai);
       setTimeout(vai, 6000);
       return;
     }
@@ -220,7 +223,7 @@ var RUN = function (CFG, UID, API) {
     var mostra = function (texto, url) { if (glitchOn) fazGlitch(texto, url); else original(url); };
     if (!iaAtiva) return mostra(termo, u);
     // este é o seu celular (virado para baixo): pergunta à IA e abre a revelação
-    perguntaIA(termo).then(function (r) {
+    perguntaIA(termo, modoUsado).then(function (r) {
       if (!r) return mostra(termo, u);
       if (CFG.ia.enviarInject !== false) postInject(r);
       mostra(r, urlBusca(r));
@@ -339,12 +342,19 @@ var RUN = function (CFG, UID, API) {
 
     // doodle do dia
     if (CFG.extras && CFG.extras.doodle) {
-      fetch('https://11z.co/_w/' + UID + '/local?ts=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) {
-        if (j && j.doodleUrl) {
-          var img = d.getElementById('doodleImg'), dd = d.getElementById('doodle'), lg = d.getElementById('logo');
-          if (img && dd && lg) { img.src = j.doodleUrl; lg.style.display = 'none'; dd.hidden = false; dd.style.display = 'block'; }
-        }
-      }).catch(function () {});
+      var poeDoodle = function (url) {
+        var img = d.getElementById('doodleImg'), dd = d.getElementById('doodle'), lg = d.getElementById('logo');
+        if (!url || !img || !dd || !lg) return false;
+        img.src = url; img.style.maxHeight = '140px'; lg.style.display = 'none'; dd.hidden = false; dd.style.display = 'block'; return true;
+      };
+      var hoje = (function () { var x = new Date(); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); })();
+      fetch('https://madureira-magico.github.io/meu-enhanced/doodle.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j && j.url && j.data === hoje) poeDoodle(j.url); else throw 0; })
+        .catch(function () {
+          fetch('https://11z.co/_w/' + UID + '/local?ts=' + Date.now()).then(function (r) { return r.json(); })
+            .then(function (j) { if (j && j.doodleUrl) poeDoodle(j.doodleUrl); }).catch(function () {});
+        });
     }
     console.log('Meu Enhanced ' + VERSAO + ' ativo');
   }

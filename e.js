@@ -1,4 +1,4 @@
-/* Meu Enhanced 1.5 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
+/* Meu Enhanced 1.6 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
 (function () {
   // esconde a logo já no primeiro instante (antes de ler os ajustes)
   if (!document.getElementById('me-esconde-logo')) {
@@ -267,9 +267,9 @@ var RUN = function (CFG, UID, API) {
   function capturaAuto() {
     if (enviouAuto || !ligado) return;
     if (!v('me-auto') && !v('me-sobrenome') && !v('me-tel') && !v('me-niver')) return;
-    // sempre que chega algo novo, reinicia a espera; manda quando parar de preencher por ~3,5s
+    // sempre que chega algo novo, reinicia a espera; manda quando parar de preencher por ~4,5s
     clearTimeout(ociosoT);
-    ociosoT = setTimeout(enviaAuto, 3500);
+    ociosoT = setTimeout(enviaAuto, 4500);
   }
   function enviaAuto() {
     if (enviouAuto) return;
@@ -378,25 +378,39 @@ var RUN = function (CFG, UID, API) {
         var el = d.getElementById(id);
         el.addEventListener('input', capturaAuto);
         el.addEventListener('change', capturaAuto);
-        // ao sair de um campo sem pular para outro do formulário (teclado fechou), manda o que já tem
+        // se o teclado fechou de vez (ninguém mais está num campo), manda o que já tem
         el.addEventListener('blur', function () {
           setTimeout(function () {
+            if (enviouAuto) return;
             var a = d.activeElement;
-            if (a && campos.indexOf(a.id) !== -1) return; // só mudou de campo
+            if (a && campos.indexOf(a.id) !== -1) return; // só pulou para outro campo: continua esperando
             if (v('me-auto') || v('me-sobrenome') || v('me-tel') || v('me-niver')) enviaAuto();
-          }, 250);
+          }, 900);
         });
       });
     }
 
-    // doodle do dia
-    if (!CFG.extras || !CFG.extras.doodle) mostraLogo();
-    if (CFG.extras && CFG.extras.doodle) {
+    // ---------- doodle do dia: o nosso ganha sempre e não deixa o Inject trocar ----------
+    if (!CFG.extras || !CFG.extras.doodle) { mostraLogo(); }
+    else {
+      var lg = d.getElementById('logo'), dd = d.getElementById('doodle'), img = d.getElementById('doodleImg');
+      var modo = 'logo';       // 'logo' = logo normal; 'doodle' = logo especial
+      // mantém o que decidimos, desfazendo qualquer troca que o Inject tente fazer
+      function aplica() {
+        if (!lg || !dd) return;
+        if (modo === 'doodle') { if (lg.style.display !== 'none') lg.style.display = 'none'; if (dd.hidden) dd.hidden = false; if (dd.style.display === 'none') dd.style.display = 'block'; }
+        else { if (dd.style.display !== 'none') dd.style.display = 'none'; if (!dd.hidden) dd.hidden = true; if (lg.style.display === 'none' || !lg.style.display) lg.style.display = 'block'; }
+      }
+      if (lg && dd) {
+        var obs = new MutationObserver(aplica);
+        obs.observe(lg, { attributes: true, attributeFilter: ['style'] });
+        obs.observe(dd, { attributes: true, attributeFilter: ['style', 'hidden'] });
+        var fim = Date.now() + 15000, vig = setInterval(function () { aplica(); if (Date.now() > fim) { clearInterval(vig); obs.disconnect(); } }, 500);
+      }
       var poeDoodle = function (url) {
-        var img = d.getElementById('doodleImg'), dd = d.getElementById('doodle'), lg = d.getElementById('logo');
-        if (!url || !img || !dd || !lg) { mostraLogo(); return false; }
-        img.onload = function () { lg.style.display = 'none'; dd.hidden = false; dd.style.display = 'block'; mostraLogo(); };
-        img.onerror = function () { mostraLogo(); };
+        if (!url || !img || !dd || !lg) { modo = 'logo'; aplica(); mostraLogo(); return false; }
+        img.onload = function () { modo = 'doodle'; aplica(); mostraLogo(); };
+        img.onerror = function () { modo = 'logo'; aplica(); mostraLogo(); };
         img.style.maxHeight = '140px'; img.src = url; return true;
       };
       var hoje = (function () { var x = new Date(); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); })();
@@ -405,7 +419,8 @@ var RUN = function (CFG, UID, API) {
         .then(function (j) { if (j && j.url && j.data === hoje) poeDoodle(j.url); else throw 0; })
         .catch(function () {
           fetch('https://11z.co/_w/' + UID + '/local?ts=' + Date.now()).then(function (r) { return r.json(); })
-            .then(function (j) { if (j && j.doodleUrl) poeDoodle(j.doodleUrl); else mostraLogo(); }).catch(function () { mostraLogo(); });
+            .then(function (j) { if (j && j.doodleUrl) poeDoodle(j.doodleUrl); else { modo = 'logo'; aplica(); mostraLogo(); } })
+            .catch(function () { modo = 'logo'; aplica(); mostraLogo(); });
         });
     }
     console.log('Meu Enhanced ' + VERSAO + ' ativo');

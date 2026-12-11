@@ -1,10 +1,10 @@
 {
- "versao": "1.1",
- "salvoEm": "10/12/2026, 20:55:22",
+ "versao": "1.6",
+ "salvoEm": "10/12/2026, 23:39:35",
  "uid": "13579",
  "api": "https://listas.comercial-ddd.workers.dev",
  "cfg": {
-  "versao": "1.1",
+  "versao": "1.6",
   "frases": [
    "",
    "imagens de ",
@@ -106,7 +106,9 @@
    "autofill": true,
    "temaPadrao": "claro",
    "autocorrecao": false,
-   "doodle": true
+   "doodle": true,
+   "formatoAuto": "completo",
+   "autoTelefone": true
   },
   "botoes": {
    "ia": "ia",
@@ -150,7 +152,7 @@
     },
     {
      "nome": "Termo principal",
-     "mostrar": false,
+     "mostrar": true,
      "instrucao": "Tire do texto só o termo principal (normalmente um nome, uma palavra ou uma data)."
     },
     {

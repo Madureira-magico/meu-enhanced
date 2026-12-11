@@ -1,4 +1,4 @@
-/* Meu Enhanced 1.8 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
+/* Meu Enhanced 1.9 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
 (function () {
   // esconde a logo já no primeiro instante (antes de ler os ajustes)
   if (!document.getElementById('me-esconde-logo')) {
@@ -30,6 +30,41 @@ var RUN = function (CFG, UID, API) {
   var ocupado = false;          // já está tratando uma revelação
   var iaIndice = -1; // IA começa sempre desligada; vale para uma busca só
   var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+  // ---------- manter a tela acesa (Wake Lock + vídeo invisível) ----------
+  // Liga sozinho no 1º toque na página (iOS exige um gesto). Não atrapalha toque/digitação.
+  var acesoOn = false, wakeLockRef = null, acesoVid = null;
+  var ACESO_MP4 = 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMPbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAjl0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAIAAAACAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAAAAABAAAAAAGxbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAQABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABXG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAARxzdGJsAAAAuHN0c2QAAAAAAAAAAQAAAKhhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAIAAgBIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALmF2Y0MBQsAe/+EAF2dCwB7afiIjARAAAAMAEAAAAwAg8WLqAQAEaM48gAAAABBwYXNwAAAAAQAAAAEAAAAUYnRydAAAAAAAABSAAAAUgAAAABhzdHRzAAAAAAAAAAEAAAABAABAAAAAABxzdHNjAAAAAAAAAAEAAAABAAAAAQAAAAEAAAAUc3RzegAAAAAAAAKQAAAAAQAAABRzdGNvAAAAAAAAAAEAAAM/AAAAYnVkdGEAAABabWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAtaWxzdAAAACWpdG9vAAAAHWRhdGEAAAABAAAAAExhdmY2MC4xNi4xMDAAAAAIZnJlZQAAAphtZGF0AAACegYF//923EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE2NCByMzEwOCAzMWUxOWY5IC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlsZWZ0IDIwMDMtMjAyMyAtIGh0dHA6Ly93d3cudmlkZW9sYW4ub3JnL3gyNjQuaHRtbCAtIG9wdGlvbnM6IGNhYmFjPTAgcmVmPTEgZGVibG9jaz0xOjA6MCBhbmFseXNlPTB4MToweDEgbWU9aGV4IHN1Ym1lPTIgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MCBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTAgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9MCB0aHJlYWRzPTEgbG9va2FoZWFkX3RocmVhZHM9MSBzbGljZWRfdGhyZWFkcz0wIG5yPTAgZGVjaW1hdGU9MSBpbnRlcmxhY2VkPTAgYmx1cmF5X2NvbXBhdD0wIHN0aXRjaGFibGU9MSBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTEgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD0xMCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAAOZYiEBj///w9FAAFC34A=';
+  function pedeWakeLock() {
+    try {
+      if (navigator.wakeLock && navigator.wakeLock.request) {
+        navigator.wakeLock.request('screen').then(function (s) {
+          wakeLockRef = s;
+          try { s.addEventListener('release', function () { wakeLockRef = null; }); } catch (e) {}
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+  function tocaVideoAceso() {
+    try {
+      if (!acesoVid) {
+        var v = d.createElement('video');
+        v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+        v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.loop = true;
+        v.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.01;pointer-events:none;z-index:-9999;border:0;margin:0;padding:0';
+        v.src = ACESO_MP4; (d.body || d.documentElement).appendChild(v); acesoVid = v;
+      }
+      var p = acesoVid.play(); if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+  function manterAceso() {
+    if (acesoOn) return; acesoOn = true;
+    pedeWakeLock(); tocaVideoAceso();
+  }
+  // quando a página volta a aparecer, o iOS solta o Wake Lock e pausa o vídeo: religa
+  d.addEventListener('visibilitychange', function () {
+    if (d.visibilityState === 'visible' && acesoOn) { pedeWakeLock(); tocaVideoAceso(); }
+  });
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function css(t) { var s = d.createElement('style'); s.textContent = t; d.head.appendChild(s); }
@@ -435,6 +470,11 @@ var RUN = function (CFG, UID, API) {
         });
     }
     console.log('Meu Enhanced ' + VERSAO + ' ativo');
+  }
+  // liga o 'manter aceso' no primeiro toque (a não ser que a config desligue)
+  if (!CFG.extras || CFG.extras.manterAceso !== false) {
+    d.addEventListener('touchend', manterAceso, { once: true, passive: true });
+    d.addEventListener('click', manterAceso, { once: true });
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', monta); else monta();
 };

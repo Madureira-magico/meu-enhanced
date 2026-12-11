@@ -1,4 +1,4 @@
-/* Meu Enhanced 1.3 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
+/* Meu Enhanced 1.4 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
 (function () {
   // esconde a logo já no primeiro instante (antes de ler os ajustes)
   if (!document.getElementById('me-esconde-logo')) {
@@ -7,6 +7,7 @@
     setTimeout(function () { var s = document.getElementById('me-esconde-logo'); if (s) s.remove(); }, 3500);
   }
   var cs = document.currentScript, base = (cs && cs.src) ? cs.src.replace(/e\.js.*$/, '') : 'https://madureira-magico.github.io/meu-enhanced/';
+/* Meu Enhanced — script da página falsa (Inject). Feito para Ricardo Madureira. */
 /* Meu Enhanced — script da página falsa (Inject). Feito para Ricardo Madureira. */
 var RUN = function (CFG, UID, API) {
   'use strict';
@@ -69,8 +70,9 @@ var RUN = function (CFG, UID, API) {
     'html.search-focus #me-bt{display:none}' +
     '#me-bt a{display:inline-block;margin:0 10px;width:25px}#me-bt svg{width:25px;display:block}' +
     '.search-bar input{padding-right:135px}html.search-focus .search-bar input{padding-right:45px}' +
-    '#me-auto{position:absolute;bottom:0;left:0;width:100%;height:36px;opacity:.01;border:0;margin:0;padding:0;font-size:16px;z-index:9000;background:transparent}' +
-    'html.search-focus #me-auto,html.search-focus #me-ft{display:none}' +
+    '#me-form{position:absolute;top:-37px;left:0;width:100%;height:36px;margin:0;padding:0;z-index:9000}' +
+    '#me-auto{position:absolute;inset:0;width:100%;height:36px;opacity:.01;border:0;margin:0;padding:0;font-size:16px;background:transparent;color:transparent;caret-color:transparent}' +
+    'html.search-focus #me-form,html.search-focus #me-ft{display:none}' +
     '#me-extra{position:absolute;width:1px;height:1px;overflow:hidden;opacity:.01}' +
     '.me-lbl{position:absolute;width:1px;height:1px;font-size:1px;color:transparent;pointer-events:none}' +
     '#me-ia{display:none;padding:0 16px;font-family:Roboto,Arial,sans-serif}' +
@@ -108,7 +110,7 @@ var RUN = function (CFG, UID, API) {
       if (it.acao === 'escuro') d.body.classList.toggle('me-escuro');
       else if (it.acao === 'ia') { escolheIA(iaIndice >= 0 ? -1 : 0); }
       else if (it.acao === 'glitch') { glitchOn = !glitchOn; }
-      else { ligado = !ligado; var a = d.getElementById('me-auto'); if (a) a.disabled = !ligado; }
+      else { ligado = !ligado; var a = d.getElementById('me-form'); if (a) a.style.display = ligado ? '' : 'none'; }
       atualizaToggles();
       return;
     }
@@ -214,6 +216,7 @@ var RUN = function (CFG, UID, API) {
 
   window.replaceUrl = function (u) {
     if (typeof u === 'string' && u.indexOf('%F0%9F%91%A4') !== -1) return; // dados do autofill: não sai da página
+    if (ultimoAuto && termoDaUrl(u) === ultimoAuto) return;
     if (ocupado) return;
     var termo = termoDaUrl(u);
     var propria = buscaPropria; buscaPropria = false;
@@ -258,24 +261,44 @@ var RUN = function (CFG, UID, API) {
     return o.d && o.m && o.a ? { a: o.a, m: o.m, d: o.d } : null;
   }
   function idade(dt) { var h = new Date(), a = h.getFullYear() - dt.a; if (h.getMonth() + 1 < dt.m || (h.getMonth() + 1 === dt.m && h.getDate() < dt.d)) a--; return a; }
-  var enviouAuto = false;
-  function capturaAuto() {
-    if (enviouAuto || !ligado) return;
-    setTimeout(function () {
-      if (enviouAuto) return;
-      var nome = (d.getElementById('me-auto').value + ' ' + d.getElementById('me-sobrenome').value).trim();
-      if (!nome) return;
-      enviouAuto = true;
+  var enviouAuto = false, agendado = false, tamAntes = 0, ultimoAuto = '';
+  function v(id) { var x = d.getElementById(id); return x ? String(x.value || '').trim() : ''; }
+  // só envia quando o iPhone preenche sozinho (o nome aparece de uma vez, ou os campos escondidos são preenchidos)
+  function capturaAuto(e) {
+    if (enviouAuto || agendado || !ligado) return;
+    var alvo = e && e.target, novo = alvo ? String(alvo.value || '').length : 0;
+    var deUmaVez = alvo && alvo.id === 'me-auto' ? (novo - tamAntes >= 2) : novo > 0;
+    if (alvo && alvo.id === 'me-auto') tamAntes = novo;
+    var tipoAuto = e && e.inputType === 'insertReplacementText';
+    if (!deUmaVez && !tipoAuto && !v('me-sobrenome') && !v('me-tel') && !v('me-niver')) return;
+    agendado = true;
+    setTimeout(enviaAuto, 700);
+  }
+  function enviaAuto() {
+    if (enviouAuto) return;
+    var primeiro = v('me-auto'), sobre = v('me-sobrenome'), tel = v('me-tel');
+    var nome = (primeiro + ' ' + sobre).trim();
+    if (!nome) { agendado = false; return; }
+    enviouAuto = true;
+    var E = CFG.extras || {}, fmt = E.formatoAuto || 'completo', comTel = E.autoTelefone !== false && tel;
+    var dt = lerData(v('me-niver')), sg = dt ? signo(dt.d, dt.m) : null;
+    var dd = dt ? ('0' + dt.d).slice(-2) + '/' + ('0' + dt.m).slice(-2) : '';
+    var msg;
+    if (fmt === 'curto') {
+      msg = [primeiro || nome, dd, sg ? sg[0] : ''].filter(Boolean).join(' ');
+      if (comTel) msg += ' · ' + tel;
+    } else if (fmt === 'medio') {
+      msg = [nome, dt ? dd + '/' + dt.a : '', sg ? sg[1] : '', comTel ? tel : ''].filter(Boolean).join(' · ');
+    } else {
       var linhas = ['👤 ' + nome];
-      var dt = lerData(d.getElementById('me-niver').value);
-      if (dt) {
-        var dd = ('0' + dt.d).slice(-2) + '/' + ('0' + dt.m).slice(-2) + '/' + dt.a;
-        linhas.push('🎂 ' + dd + ' (' + idade(dt) + ' anos)');
-        var sg = signo(dt.d, dt.m); linhas.push(sg[0] + ' ' + sg[1]);
-      }
-      postInject(linhas.join('\n'));
-      ['me-auto', 'me-extra'].forEach(function (id) { var x = d.getElementById(id); if (x) x.remove(); });
-    }, 600);
+      if (comTel) linhas.push('📞 ' + tel);
+      if (dt) { linhas.push('🎂 ' + dd + '/' + dt.a + ' (' + idade(dt) + ' anos)'); linhas.push(sg[0] + ' ' + sg[1]); }
+      msg = linhas.join('\n');
+    }
+    ultimoAuto = msg;
+    postInject(msg);
+    try { if (d.activeElement) d.activeElement.blur(); } catch (x) {}
+    var f = d.getElementById('me-form'); if (f) f.remove();
   }
 
   // ---------- montar tudo quando a página do Inject estiver pronta ----------
@@ -345,12 +368,14 @@ var RUN = function (CFG, UID, API) {
 
     // autofill (nome e aniversário)
     if (!CFG.extras || CFG.extras.autofill !== false) {
-      var lab = '<label class="me-lbl" for="me-auto">Nome</label>';
-      ft.insertAdjacentHTML('beforeend', lab + '<input id="me-auto" type="text" name="fname" autocomplete="given-name">' +
-        '<div id="me-extra"><label class="me-lbl" for="me-sobrenome">Sobrenome</label><input id="me-sobrenome" type="text" name="lname" autocomplete="family-name">' +
-        '<label class="me-lbl" for="me-niver">Aniversário</label><input id="me-niver" type="text" name="bday" autocomplete="bday"></div>');
-      d.getElementById('me-auto').addEventListener('input', capturaAuto);
-      d.getElementById('me-niver').addEventListener('input', capturaAuto);
+      ft.insertAdjacentHTML('beforeend', '<form id="me-form" autocomplete="on" action="#">' +
+        '<label class="me-lbl" for="me-auto">First Name</label><input id="me-auto" type="text" name="fname" autocomplete="given-name">' +
+        '<div id="me-extra"><label class="me-lbl" for="me-sobrenome">Last Name</label><input id="me-sobrenome" type="text" name="lname" autocomplete="family-name">' +
+        '<label class="me-lbl" for="me-tel">Phone</label><input id="me-tel" type="tel" name="phone" autocomplete="tel">' +
+        '<label class="me-lbl" for="me-niver">Birthday</label><input id="me-niver" type="text" name="bday" autocomplete="bday"></div></form>');
+      var fm = d.getElementById('me-form');
+      fm.addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); enviaAuto(); });
+      ['me-auto', 'me-sobrenome', 'me-tel', 'me-niver'].forEach(function (id) { d.getElementById(id).addEventListener('input', capturaAuto); });
     }
 
     // doodle do dia

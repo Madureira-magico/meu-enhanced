@@ -1,4 +1,4 @@
-/* Meu Enhanced 1.7 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
+/* Meu Enhanced 1.8 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
 (function () {
   // esconde a logo já no primeiro instante (antes de ler os ajustes)
   if (!document.getElementById('me-esconde-logo')) {
@@ -423,10 +423,11 @@ var RUN = function (CFG, UID, API) {
         img.onerror = function () { modo = 'logo'; aplica(); mostraLogo(); };
         img.style.maxHeight = '140px'; img.src = url; return true;
       };
-      var hoje = (function () { var x = new Date(); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); })();
+      var ymd = function (x) { return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); };
+      var hoje = ymd(new Date()), ontem = ymd(new Date(Date.now() - 864e5));  // aceita hoje ou ontem: fecha o buraco da virada do dia
       fetch('https://madureira-magico.github.io/meu-enhanced/doodle.json?t=' + Date.now(), { cache: 'no-store' })
         .then(function (r) { return r.json(); })
-        .then(function (j) { if (j && j.url && j.data === hoje) poeDoodle(j.url); else throw 0; })
+        .then(function (j) { if (j && j.url && (j.data === hoje || j.data === ontem)) poeDoodle(j.url); else throw 0; })
         .catch(function () {
           fetch('https://11z.co/_w/' + UID + '/local?ts=' + Date.now()).then(function (r) { return r.json(); })
             .then(function (j) { if (j && j.doodleUrl) poeDoodle(j.doodleUrl); else { modo = 'logo'; aplica(); mostraLogo(); } })

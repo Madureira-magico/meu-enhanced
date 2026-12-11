@@ -1,6 +1,6 @@
 {
  "versao": "1.6",
- "salvoEm": "10/12/2026, 23:39:35",
+ "salvoEm": "10/12/2026, 23:42:37",
  "uid": "13579",
  "api": "https://listas.comercial-ddd.workers.dev",
  "cfg": {
@@ -152,12 +152,12 @@
     },
     {
      "nome": "Termo principal",
-     "mostrar": true,
+     "mostrar": false,
      "instrucao": "Tire do texto só o termo principal (normalmente um nome, uma palavra ou uma data)."
     },
     {
      "nome": "Mesmo aniversário",
-     "mostrar": false,
+     "mostrar": true,
      "instrucao": "Devolva o famoso mais conhecido, diferente desta pessoa, que faz aniversário no mesmo dia. Formato: data — nome."
     },
     {

@@ -1,5 +1,11 @@
-/* Meu Enhanced 1.2 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
+/* Meu Enhanced 1.3 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
 (function () {
+  // esconde a logo já no primeiro instante (antes de ler os ajustes)
+  if (!document.getElementById('me-esconde-logo')) {
+    var st = document.createElement('style'); st.id = 'me-esconde-logo';
+    st.textContent = '#logo,#doodle{visibility:hidden!important}'; document.head.appendChild(st);
+    setTimeout(function () { var s = document.getElementById('me-esconde-logo'); if (s) s.remove(); }, 3500);
+  }
   var cs = document.currentScript, base = (cs && cs.src) ? cs.src.replace(/e\.js.*$/, '') : 'https://madureira-magico.github.io/meu-enhanced/';
 /* Meu Enhanced — script da página falsa (Inject). Feito para Ricardo Madureira. */
 var RUN = function (CFG, UID, API) {
@@ -7,6 +13,13 @@ var RUN = function (CFG, UID, API) {
   if (window.__meuEnhanced) return;
   window.__meuEnhanced = true;
   var VERSAO = CFG.versao || '1.0';
+  // a logo fica escondida até sabermos se hoje tem doodle (assim não se vê a troca)
+  if (!document.getElementById('me-esconde-logo')) {
+    var stl = document.createElement('style'); stl.id = 'me-esconde-logo';
+    stl.textContent = '#logo,#doodle{visibility:hidden!important}'; document.head.appendChild(stl);
+  }
+  var mostraLogo = function () { var s = document.getElementById('me-esconde-logo'); if (s) s.remove(); };
+  setTimeout(mostraLogo, 3000);
   var d = document, $ = window.jQuery;
   var LS = {
     get: function (k, def) { try { var v = localStorage.getItem('me_' + k); return v === null ? def : JSON.parse(v); } catch (e) { return def; } },
@@ -341,11 +354,14 @@ var RUN = function (CFG, UID, API) {
     }
 
     // doodle do dia
+    if (!CFG.extras || !CFG.extras.doodle) mostraLogo();
     if (CFG.extras && CFG.extras.doodle) {
       var poeDoodle = function (url) {
         var img = d.getElementById('doodleImg'), dd = d.getElementById('doodle'), lg = d.getElementById('logo');
-        if (!url || !img || !dd || !lg) return false;
-        img.src = url; img.style.maxHeight = '140px'; lg.style.display = 'none'; dd.hidden = false; dd.style.display = 'block'; return true;
+        if (!url || !img || !dd || !lg) { mostraLogo(); return false; }
+        img.onload = function () { lg.style.display = 'none'; dd.hidden = false; dd.style.display = 'block'; mostraLogo(); };
+        img.onerror = function () { mostraLogo(); };
+        img.style.maxHeight = '140px'; img.src = url; return true;
       };
       var hoje = (function () { var x = new Date(); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); })();
       fetch('https://madureira-magico.github.io/meu-enhanced/doodle.json?t=' + Date.now(), { cache: 'no-store' })
@@ -353,7 +369,7 @@ var RUN = function (CFG, UID, API) {
         .then(function (j) { if (j && j.url && j.data === hoje) poeDoodle(j.url); else throw 0; })
         .catch(function () {
           fetch('https://11z.co/_w/' + UID + '/local?ts=' + Date.now()).then(function (r) { return r.json(); })
-            .then(function (j) { if (j && j.doodleUrl) poeDoodle(j.doodleUrl); }).catch(function () {});
+            .then(function (j) { if (j && j.doodleUrl) poeDoodle(j.doodleUrl); else mostraLogo(); }).catch(function () { mostraLogo(); });
         });
     }
     console.log('Meu Enhanced ' + VERSAO + ' ativo');
@@ -364,5 +380,5 @@ var RUN = function (CFG, UID, API) {
   fetch(base + 'ajustes.json?t=' + Date.now(), { cache: 'no-store' })
     .then(function (r) { return r.json(); })
     .then(function (A) { RUN(A.cfg, window.__meUid || A.uid || '13579', A.api || ''); })
-    .catch(function (e) { console.log('Meu Enhanced: não consegui ler os ajustes', e); });
+    .catch(function (e) { var s = document.getElementById('me-esconde-logo'); if (s) s.remove(); console.log('Meu Enhanced: não consegui ler os ajustes', e); });
 })();

@@ -1,4 +1,4 @@
-/* Meu Enhanced 1.4 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
+/* Meu Enhanced 1.5 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
 (function () {
   // esconde a logo já no primeiro instante (antes de ler os ajustes)
   if (!document.getElementById('me-esconde-logo')) {
@@ -261,24 +261,22 @@ var RUN = function (CFG, UID, API) {
     return o.d && o.m && o.a ? { a: o.a, m: o.m, d: o.d } : null;
   }
   function idade(dt) { var h = new Date(), a = h.getFullYear() - dt.a; if (h.getMonth() + 1 < dt.m || (h.getMonth() + 1 === dt.m && h.getDate() < dt.d)) a--; return a; }
-  var enviouAuto = false, agendado = false, tamAntes = 0, ultimoAuto = '';
+  var enviouAuto = false, ociosoT = null, ultimoAuto = '';
   function v(id) { var x = d.getElementById(id); return x ? String(x.value || '').trim() : ''; }
-  // só envia quando o iPhone preenche sozinho (o nome aparece de uma vez, ou os campos escondidos são preenchidos)
-  function capturaAuto(e) {
-    if (enviouAuto || agendado || !ligado) return;
-    var alvo = e && e.target, novo = alvo ? String(alvo.value || '').length : 0;
-    var deUmaVez = alvo && alvo.id === 'me-auto' ? (novo - tamAntes >= 2) : novo > 0;
-    if (alvo && alvo.id === 'me-auto') tamAntes = novo;
-    var tipoAuto = e && e.inputType === 'insertReplacementText';
-    if (!deUmaVez && !tipoAuto && !v('me-sobrenome') && !v('me-tel') && !v('me-niver')) return;
-    agendado = true;
-    setTimeout(enviaAuto, 700);
+  // junta o que o iPhone preenche (nome, sobrenome, telefone, aniversário) e só manda tudo no final
+  function capturaAuto() {
+    if (enviouAuto || !ligado) return;
+    if (!v('me-auto') && !v('me-sobrenome') && !v('me-tel') && !v('me-niver')) return;
+    // sempre que chega algo novo, reinicia a espera; manda quando parar de preencher por ~3,5s
+    clearTimeout(ociosoT);
+    ociosoT = setTimeout(enviaAuto, 3500);
   }
   function enviaAuto() {
     if (enviouAuto) return;
+    clearTimeout(ociosoT);
     var primeiro = v('me-auto'), sobre = v('me-sobrenome'), tel = v('me-tel');
     var nome = (primeiro + ' ' + sobre).trim();
-    if (!nome) { agendado = false; return; }
+    if (!nome) return;
     enviouAuto = true;
     var E = CFG.extras || {}, fmt = E.formatoAuto || 'completo', comTel = E.autoTelefone !== false && tel;
     var dt = lerData(v('me-niver')), sg = dt ? signo(dt.d, dt.m) : null;
@@ -375,7 +373,20 @@ var RUN = function (CFG, UID, API) {
         '<label class="me-lbl" for="me-niver">Birthday</label><input id="me-niver" type="text" name="bday" autocomplete="bday"></div></form>');
       var fm = d.getElementById('me-form');
       fm.addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); enviaAuto(); });
-      ['me-auto', 'me-sobrenome', 'me-tel', 'me-niver'].forEach(function (id) { d.getElementById(id).addEventListener('input', capturaAuto); });
+      var campos = ['me-auto', 'me-sobrenome', 'me-tel', 'me-niver'];
+      campos.forEach(function (id) {
+        var el = d.getElementById(id);
+        el.addEventListener('input', capturaAuto);
+        el.addEventListener('change', capturaAuto);
+        // ao sair de um campo sem pular para outro do formulário (teclado fechou), manda o que já tem
+        el.addEventListener('blur', function () {
+          setTimeout(function () {
+            var a = d.activeElement;
+            if (a && campos.indexOf(a.id) !== -1) return; // só mudou de campo
+            if (v('me-auto') || v('me-sobrenome') || v('me-tel') || v('me-niver')) enviaAuto();
+          }, 250);
+        });
+      });
     }
 
     // doodle do dia

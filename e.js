@@ -1,4 +1,4 @@
-/* Meu Enhanced 1.6 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
+/* Meu Enhanced 1.7 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
 (function () {
   // esconde a logo já no primeiro instante (antes de ler os ajustes)
   if (!document.getElementById('me-esconde-logo')) {
@@ -53,6 +53,16 @@ var RUN = function (CFG, UID, API) {
       if (m) return decodeURIComponent(m[1]).replace(/_/g, ' ');
     } catch (e) {}
     return null;
+  }
+  // mantém o mesmo destino (Imagens, Maps, YouTube, Wiki…), só troca a palavra pela resposta da IA
+  function trocaTermo(u, novo) {
+    try {
+      var url = new URL(u, location.href), ps = url.searchParams, achou = false;
+      ['q', 'p', 'k', 'search_query', 'oq'].forEach(function (k) { if (ps.has(k)) { ps.set(k, novo); achou = true; } });
+      if (achou) { url.search = ps.toString(); return url.href; }
+      if (/\/wiki\/.+$/.test(url.pathname)) { url.pathname = url.pathname.replace(/\/wiki\/.+$/, '/wiki/' + encodeURIComponent(novo.replace(/ /g, '_'))); return url.href; }
+    } catch (e) {}
+    return urlBusca(novo);
   }
 
   // ---------- estilos ----------
@@ -242,7 +252,7 @@ var RUN = function (CFG, UID, API) {
     perguntaIA(termo, modoUsado).then(function (r) {
       if (!r) return mostra(termo, u);
       if (CFG.ia.enviarInject !== false) postInject(r);
-      mostra(r, urlBusca(r));
+      mostra(r, trocaTermo(u, r));
     });
   };
 

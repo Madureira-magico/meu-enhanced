@@ -1,10 +1,12 @@
-# Busca a logo especial do dia (doodle) na página do Google e guarda em doodle.json.
-# O Google manda várias imagens (um "G" pequeno, versões pequenas e a logo grande);
-# fica com a mais larga, que é a logo principal.
+# Robozinho 2.0 — busca o doodle do dia JÁ FILTRADO PELO BRASIL.
+# Antes ele "olhava" a página google.com, mas o servidor do GitHub fica nos EUA,
+# então vinha o doodle dos EUA. Agora pede no endpoint ddljson com gl=BR, que
+# devolve o doodle que o público vê no Brasil. Guarda tudo em doodle.json.
 import json, re, struct, urllib.request, datetime
 from zoneinfo import ZoneInfo
 
 UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+
 def baixa(url):
     req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'pt-BR,pt;q=0.9'})
     return urllib.request.urlopen(req, timeout=30).read()
@@ -22,21 +24,56 @@ def tamanho(b):
         i += 2 + n
     return (0, 0)
 
-hoje = datetime.datetime.now(ZoneInfo('America/Sao_Paulo')).strftime('%Y-%m-%d')
-html = baixa('https://www.google.com/?hl=pt-BR&gl=br').decode('utf-8', 'ignore')
-achados = []
-for m in re.findall(r'/logos/doodles/[^"\'\\ )<>]+?\.(?:png|gif|jpg|jpeg|webp)', html):
-    if m not in achados:
-        achados.append(m)
-medidas = []
-for a in achados:
+def urls_do_texto(texto):
+    # pega todos os caminhos de doodle e monta URL absoluta, sem repetir
+    achados = []
+    for m in re.findall(r'/logos/doodles/[^"\'\\ )<>]+?\.(?:png|gif|jpg|jpeg|webp)', texto):
+        u = 'https://www.google.com' + m.replace('\\/', '/')
+        if u not in achados:
+            achados.append(u)
+    return achados
+
+def escolhe(urls, medir):
+    """Escolhe a melhor imagem para a página CLARA do Google falso.
+    Prioridade: a grande animada de fundo branco ('law.gif'); senão a maior
+    paisagem (medindo as dimensões, como antes), preferindo gif e fundo branco."""
+    if not urls:
+        return '', []
+    # 1) atalho confiável: a variante grande animada branca que o Google usa
+    for u in urls:
+        if u.lower().endswith('law.gif'):
+            return u, [{'url': u, 'w': 0, 'h': 0, 'escolha': 'law.gif'}]
+    # 2) senão, mede todas e escolhe a maior paisagem (evita o "G" pequeno)
+    medidas = []
+    for u in urls:
+        try:
+            w, h = medir(u)
+        except Exception:
+            w, h = 0, 0
+        medidas.append({'url': u, 'w': w, 'h': h})
+    def branca(u):  # prefere fundo branco (w) a versões escuras
+        n = u.lower()
+        return (n.endswith('w.gif') or n.endswith('w.png') or n.endswith('-l.png'))
+    largas = [x for x in medidas if x['h'] and x['w'] >= 1.8 * x['h']]
+    base = largas or medidas
+    esc = max(base, key=lambda x: (branca(x['url']), x['url'].endswith('.gif'), x['w'] * x['h']), default=None)
+    return (esc['url'] if esc and esc['w'] else (esc['url'] if esc else '')), medidas
+
+def pega_texto():
+    # fonte principal: ddljson filtrado pelo Brasil (respeita gl=BR mesmo de fora)
     try:
-        w, h = tamanho(baixa('https://www.google.com' + a))
+        t = baixa('https://www.google.com/async/ddljson?async=ntp:2&gl=BR&hl=pt-BR').decode('utf-8', 'ignore')
+        if '/logos/doodles/' in t:
+            return t
     except Exception:
-        w, h = 0, 0
-    medidas.append({'url': 'https://www.google.com' + a, 'w': w, 'h': h})
-largas = [x for x in medidas if x['h'] and x['w'] >= 1.8 * x['h']]
-escolhida = max(largas or medidas, key=lambda x: (x['w'] * x['h'], x['url'].endswith('.gif')), default=None)
-url = escolhida['url'] if escolhida and escolhida['w'] else ''
-json.dump({'data': hoje, 'url': url, 'todas': medidas}, open('doodle.json', 'w'), ensure_ascii=False, indent=1)
-print(hoje, url or '(sem doodle hoje)')
+        pass
+    # reserva: a página normal (pode vir o doodle dos EUA, mas é só emergência)
+    return baixa('https://www.google.com/?hl=pt-BR&gl=br').decode('utf-8', 'ignore')
+
+if __name__ == '__main__':
+    hoje = datetime.datetime.now(ZoneInfo('America/Sao_Paulo')).strftime('%Y-%m-%d')
+    texto = pega_texto()
+    urls = urls_do_texto(texto)
+    url, medidas = escolhe(urls, lambda u: tamanho(baixa(u)))
+    json.dump({'data': hoje, 'url': url, 'todas': medidas}, open('doodle.json', 'w'), ensure_ascii=False, indent=1)
+    print(hoje, url or '(sem doodle hoje)')

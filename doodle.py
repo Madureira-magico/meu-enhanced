@@ -34,7 +34,7 @@ def urls_do_texto(texto):
     return achados
 
 def escolhe(urls, medir):
-    """Escolhe a melhor imagem para a página CLARA do Google falso.
+    """Escolhe a melhor imagem para a página CLARA (fundo branco) do Google falso.
     Prioridade: a grande animada de fundo branco ('law.gif'); senão a maior
     paisagem (medindo as dimensões, como antes), preferindo gif e fundo branco."""
     if not urls:
@@ -42,7 +42,7 @@ def escolhe(urls, medir):
     # 1) atalho confiável: a variante grande animada branca que o Google usa
     for u in urls:
         if u.lower().endswith('law.gif'):
-            return u, [{'url': u, 'w': 0, 'h': 0, 'escolha': 'law.gif'}]
+            return u, [{'url': x} for x in urls]
     # 2) senão, mede todas e escolhe a maior paisagem (evita o "G" pequeno)
     medidas = []
     for u in urls:
@@ -58,6 +58,18 @@ def escolhe(urls, medir):
     base = largas or medidas
     esc = max(base, key=lambda x: (branca(x['url']), x['url'].endswith('.gif'), x['w'] * x['h']), default=None)
     return (esc['url'] if esc and esc['w'] else (esc['url'] if esc else '')), medidas
+
+def escolhe_escuro(urls):
+    """Versão para a página ESCURA (tema escuro): a grande animada de fundo escuro
+    (ex.: '-la22242a.gif'); senão a transparente grande ('-l.png'), que combina com
+    qualquer fundo. Só por nome de arquivo, sem baixar nada."""
+    gifs_escuros = [u for u in urls if u.lower().endswith('.gif') and not u.lower().endswith('law.gif')]
+    if gifs_escuros:
+        return gifs_escuros[0]
+    transp = [u for u in urls if u.lower().endswith('-l.png')]
+    if transp:
+        return transp[0]
+    return ''
 
 def pega_texto():
     # fonte principal: ddljson filtrado pelo Brasil (respeita gl=BR mesmo de fora)
@@ -75,5 +87,7 @@ if __name__ == '__main__':
     texto = pega_texto()
     urls = urls_do_texto(texto)
     url, medidas = escolhe(urls, lambda u: tamanho(baixa(u)))
-    json.dump({'data': hoje, 'url': url, 'todas': medidas}, open('doodle.json', 'w'), ensure_ascii=False, indent=1)
-    print(hoje, url or '(sem doodle hoje)')
+    url_escuro = escolhe_escuro(urls)
+    json.dump({'data': hoje, 'url': url, 'urlEscuro': url_escuro, 'todas': medidas},
+              open('doodle.json', 'w'), ensure_ascii=False, indent=1)
+    print(hoje, 'claro:', url or '(nenhum)', '| escuro:', url_escuro or '(nenhum)')

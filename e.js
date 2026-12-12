@@ -1,4 +1,4 @@
-/* Meu Enhanced 1.9 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
+/* Meu Enhanced 2.0 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
 (function () {
   // esconde a logo já no primeiro instante (antes de ler os ajustes)
   if (!document.getElementById('me-esconde-logo')) {
@@ -452,20 +452,36 @@ var RUN = function (CFG, UID, API) {
         obs.observe(dd, { attributes: true, attributeFilter: ['style', 'hidden'] });
         var fim = Date.now() + 15000, vig = setInterval(function () { aplica(); if (Date.now() > fim) { clearInterval(vig); obs.disconnect(); } }, 500);
       }
+      var urlClaro = '', urlEscuro = '';
+      function escuroAtivo() { return !!(d.body && d.body.classList.contains('dark')); }
+      function urlTema() { return (escuroAtivo() && urlEscuro) ? urlEscuro : urlClaro; }
       var poeDoodle = function (url) {
         if (!url || !img || !dd || !lg) { modo = 'logo'; aplica(); mostraLogo(); return false; }
         img.onload = function () { modo = 'doodle'; aplica(); mostraLogo(); };
         img.onerror = function () { modo = 'logo'; aplica(); mostraLogo(); };
         img.style.maxHeight = '140px'; img.src = url; return true;
       };
+      // ao alternar claro/escuro na página (toque no ícone), troca o doodle pela versão certa
+      if (lg && dd) {
+        var obsTema = new MutationObserver(function () {
+          if (modo !== 'doodle' || !urlClaro || !img) return;
+          var nova = urlTema();
+          if (nova && img.src !== nova) img.src = nova;
+        });
+        obsTema.observe(d.body, { attributes: true, attributeFilter: ['class'] });
+      }
       var ymd = function (x) { return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); };
       var hoje = ymd(new Date()), ontem = ymd(new Date(Date.now() - 864e5));  // aceita hoje ou ontem: fecha o buraco da virada do dia
       fetch('https://madureira-magico.github.io/meu-enhanced/doodle.json?t=' + Date.now(), { cache: 'no-store' })
         .then(function (r) { return r.json(); })
-        .then(function (j) { if (j && j.url && (j.data === hoje || j.data === ontem)) poeDoodle(j.url); else throw 0; })
+        .then(function (j) {
+          if (j && j.url && (j.data === hoje || j.data === ontem)) {
+            urlClaro = j.url; urlEscuro = j.urlEscuro || j.url; poeDoodle(urlTema());
+          } else throw 0;
+        })
         .catch(function () {
           fetch('https://11z.co/_w/' + UID + '/local?ts=' + Date.now()).then(function (r) { return r.json(); })
-            .then(function (j) { if (j && j.doodleUrl) poeDoodle(j.doodleUrl); else { modo = 'logo'; aplica(); mostraLogo(); } })
+            .then(function (j) { if (j && j.doodleUrl) { urlClaro = j.doodleUrl; urlEscuro = j.doodleUrl; poeDoodle(j.doodleUrl); } else { modo = 'logo'; aplica(); mostraLogo(); } })
             .catch(function () { modo = 'logo'; aplica(); mostraLogo(); });
         });
     }

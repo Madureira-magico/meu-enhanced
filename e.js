@@ -1,4 +1,4 @@
-/* Meu Enhanced 2.0 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
+/* Meu Enhanced 2.1 — carregado pelo código curto colado no Inject. Lê os ajustes de ajustes.json. */
 (function () {
   // esconde a logo já no primeiro instante (antes de ler os ajustes)
   if (!document.getElementById('me-esconde-logo')) {
@@ -453,7 +453,7 @@ var RUN = function (CFG, UID, API) {
         var fim = Date.now() + 15000, vig = setInterval(function () { aplica(); if (Date.now() > fim) { clearInterval(vig); obs.disconnect(); } }, 500);
       }
       var urlClaro = '', urlEscuro = '';
-      function escuroAtivo() { return !!(d.body && d.body.classList.contains('dark')); }
+      function escuroAtivo() { return !!(d.body && d.body.classList.contains('me-escuro')); }
       function urlTema() { return (escuroAtivo() && urlEscuro) ? urlEscuro : urlClaro; }
       var poeDoodle = function (url) {
         if (!url || !img || !dd || !lg) { modo = 'logo'; aplica(); mostraLogo(); return false; }

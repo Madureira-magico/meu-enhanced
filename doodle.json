@@ -1,6 +1,37 @@
 {
  "data": "2026-12-22",
- "url": "",
- "urlEscuro": "",
- "todas": []
+ "url": "https://www.google.com/logos/doodles/2026/christmas-2026-dec-23-24th-6753651837111388-l.png",
+ "urlEscuro": "https://www.google.com/logos/doodles/2026/christmas-2026-dec-23-24th-6753651837111388-l.png",
+ "todas": [
+  {
+   "url": "https://www.google.com/logos/doodles/2026/christmas-2026-dec-23-24th-6753651837111388-ldrk.png",
+   "w": 500,
+   "h": 200
+  },
+  {
+   "url": "https://www.google.com/logos/doodles/2026/christmas-2026-dec-23-24th-6753651837111388-mdrk.png",
+   "w": 320,
+   "h": 128
+  },
+  {
+   "url": "https://www.google.com/logos/doodles/2026/christmas-2026-dec-23-24th-6753651837111388-lsgd.png",
+   "w": 192,
+   "h": 192
+  },
+  {
+   "url": "https://www.google.com/logos/doodles/2026/christmas-2026-dec-23-24th-6753651837111388-l.png",
+   "w": 500,
+   "h": 200
+  },
+  {
+   "url": "https://www.google.com/logos/doodles/2026/christmas-2026-dec-23-24th-6753651837111388-m.png",
+   "w": 320,
+   "h": 128
+  },
+  {
+   "url": "https://www.google.com/logos/doodles/2026/christmas-2026-dec-23-24th-6753651837111388-lsg.png",
+   "w": 192,
+   "h": 192
+  }
+ ]
 }
